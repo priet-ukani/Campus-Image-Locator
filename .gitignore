@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.*
+.DS_Store
+
+# Dataset and generated artifacts
+data/
+datasets/
+outputs/
+checkpoints/
+models/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+val_predictions.csv

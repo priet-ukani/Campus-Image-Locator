@@ -1,285 +1,168 @@
-<p align="center">
-    <img src="https://raw.githubusercontent.com/PKief/vscode-material-icon-theme/ec559a9f6bfd399b82bb44393651661b08aaf7ba/icons/folder-markdown-open.svg" align="center" width="30%">
-</p>
-<p align="center"><h1 align="center">CAMPUS-IMAGE-LOCATOR</h1></p>
+# Campus Image Locator
+
+A computer-vision system for estimating where a photograph was captured on the IIIT Hyderabad campus. The project combines region classification, latitude/longitude regression, and camera-orientation estimation across 15 campus regions.
 
 <p align="center">
-	<!-- <img src="https://img.shields.io/github/license/priet-ukani/Campus-Image-Locator?style=default&logo=opensourceinitiative&logoColor=white&color=0080ff" alt="license"> -->
-	<img src="https://img.shields.io/github/last-commit/priet-ukani/Campus-Image-Locator?style=default&logo=git&logoColor=white&color=0080ff" alt="last-commit">
-	<img src="https://img.shields.io/github/languages/top/priet-ukani/Campus-Image-Locator?style=default&color=0080ff" alt="repo-top-language">
-	<img src="https://img.shields.io/github/languages/count/priet-ukani/Campus-Image-Locator?style=default&color=0080ff" alt="repo-language-count">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python"/>
+  <img src="https://img.shields.io/badge/Deep%20Learning-PyTorch-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch"/>
+  <img src="https://img.shields.io/badge/Vision-CNNs%20%2B%20Transformers-6A5ACD" alt="Computer vision"/>
+  <img src="https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest" alt="pytest"/>
 </p>
-<p align="center"><!-- default option, no dependency badges. -->
-</p>
-<p align="center">
-	<!-- default option, no dependency badges. -->
-</p>
-<br>
 
-##  Table of Contents
+## Problem
 
-- [Overview](#overview)
-- [Features](#features)
-- [Project Structure](#project-structure)
-  - [Project Index](#project-index)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Usage](#usage)
-  - [Testing](#testing)
-- [Approach](#approach)
-- [Results & Evaluation](#results--evaluation)
-- [Project Roadmap](#project-roadmap)
-- [Contributing](#contributing)
-- [License](#license)
-- [Acknowledgments](#acknowledgments)
+Given a campus image, predict four pieces of information:
 
----
+1. **Region ID:** one of 15 manually defined campus regions.
+2. **Latitude:** estimated capture latitude.
+3. **Longitude:** estimated capture longitude.
+4. **Camera angle:** estimated orientation, treated as a circular quantity.
 
-##  Overview
-
-Campus-Image-Locator is a computer vision project designed to predict the precise geographic location (latitude and longitude), camera orientation (angle), and campus region ID (1–15) of images captured within the IIIT Hyderabad campus. The system leverages a manually annotated dataset consisting of 55 images per region, collected across 15 color-coded campus regions. Each image is accompanied by metadata: GPS coordinates, capture timestamp, and orientation angle.
-
-Phase 1 covered data collection and annotation. Phase 2 focuses on model development and evaluation, culminating in a Kaggle contest for final submissions.
-
----
-
-##  Features
-
-- **Multi-task Prediction**: Simultaneously infer latitude, longitude, camera orientation angle, and region ID from a single image.
-- **Data Annotation Tools**: Scripts to standardize images to 256×256 resolution and aggregate metadata into CSV format.
-- **Modular Pipelines**: Separate notebooks and models for each target (latitude-longitude regression, angle regression, and region classification).
-- **Flexible Model Integration**: Swap between CNN-based backbones or transformer architectures easily.
-- **Local Validation**: Pre-built validation set and evaluation scripts for MSE (regression) and accuracy (classification).
-
----
-
-##  Project Structure
-
-```text
-Campus-Image-Locator/
-├── direction/            # Angle estimation notebooks
-│   ├── angle1.ipynb      # Baseline CNN approach for camera orientation
-│   ├── angle2.ipynb      # Transformer-based angle regression
-│   └── solution.csv      # Inference outputs for test set
-├── latlong/              # Latitude & longitude regression notebooks
-│   ├── latlong1.ipynb    # CNN regression baseline
-│   ├── latlong2.ipynb    # Data augmentation experiments
-│   ├── latlong3.ipynb    # Ensemble of multiple models
-│   ├── test-15-models.ipynb # Comparative evaluation of candidate models
-│   └── solution.csv      # Inference outputs for test set
-├── regionID/             # Region classification notebooks
-│   ├── region1.ipynb     # ResNet classifier for region ID
-│   └── solution.csv      # Inference outputs for test set
-├── models.txt            # Summary of model architectures and hyperparameters
-├── scripts/              # Utility scripts for preprocessing and evaluation
-│   ├── resize_images.py  # Resize all images to 256×256
-│   └── evaluate.py       # Compute MSE and accuracy on validation set
-└── README.md             # Project overview and instructions
-````
-
-### Project Index
-
-<details open>
-<summary><b>CAMPUS-IMAGE-LOCATOR/</b></summary>
-
-<details>
-<summary><b>__root__</b></summary>
-
-| File         | Description                                          |
-| ------------ | ---------------------------------------------------- |
-| `models.txt` | List of all networks tested with key hyperparameters |
-
-</details>
-
-<details>
-<summary><b>latlong/</b></summary>
-
-| Notebook               | Description                                         |
-| ---------------------- | --------------------------------------------------- |
-| `test-15-models.ipynb` | Comparison of 15 candidate regression architectures |
-| `latlong1.ipynb`       | Baseline CNN regression model                       |
-| `latlong2.ipynb`       | Experiments with data augmentation                  |
-| `latlong3.ipynb`       | Model ensembling and blending strategies            |
-
-</details>
-
-<details>
-<summary><b>regionID/</b></summary>
-
-| Notebook        | Description                                 |
-| --------------- | ------------------------------------------- |
-| `region1.ipynb` | ResNet classifier for campus region mapping |
-
-</details>
-
-<details>
-<summary><b>direction/</b></summary>
-
-| Notebook       | Description                             |
-| -------------- | --------------------------------------- |
-| `angle1.ipynb` | CNN-based angle regression baseline     |
-| `angle2.ipynb` | Transformer-based orientation estimator |
-
-</details>
-
-</details>
-
----
-
-## Getting Started
-
-### Prerequisites
-
-* Python 3.8 or higher
-* Jupyter Notebook / JupyterLab
-* CUDA-enabled GPU (optional for local training)
-* Dependencies listed in `requirements.txt`
-
-### Installation
-
-1. **Clone the repository**:
-
-   ```bash
-   git clone https://github.com/priet-ukani/Campus-Image-Locator.git
-   cd Campus-Image-Locator
-   ```
-
-2. **Create environment and install dependencies**:
-
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # Linux/Mac
-   venv\Scripts\activate     # Windows
-   pip install -r requirements.txt
-   ```
-
-### Usage
-
-* **Preprocess images**:
-
-  ```bash
-  python scripts/resize_images.py --input_folder "SMAI Images" --output_folder "256x256"
-  ```
-
-* **Run angle estimation**:
-
-  Launch `direction/angle1.ipynb` or `direction/angle2.ipynb` in Jupyter.
-
-* **Run latitude-longitude regression**:
-
-  Open the notebooks under `latlong/` for training and validation.
-
-* **Run region classification**:
-
-  Execute `regionID/region1.ipynb` in Jupyter.
-
-### Testing
-
-After training or loading saved weights, run:
-
-```bash
-python scripts/evaluate.py --val_csv path/to/validation.csv --pred_dir path/to/solution-files
-```
-
-This will compute MSE for latitude, longitude, angle, and accuracy for region ID.
-
----
-
+The original dataset was collected and annotated for this project. Training data and model checkpoints are not committed because they are large and may have separate access restrictions.
 
 ## Approach
 
-This project employs a modular, multi-stage pipeline leveraging state-of-the-art deep learning techniques and recent self-supervised innovations:
+The experiments are organized by prediction task:
 
-1. **Data Preprocessing & Advanced Augmentation**:
+- **Region classification:** transfer learning with EfficientNet, ResNet, ConvNeXt and ViT-family backbones.
+- **Coordinate regression:** CNN/transformer backbones, augmentation, robust regression losses and region-conditioned models.
+- **Orientation estimation:** angle-regression experiments with circular error evaluation.
+- **Ensembling:** combine predictions from multiple backbones. Orientation uses circular averaging in the reusable utilities to avoid the 0°/360° boundary problem.
 
-   * Standardization of image resolution (256×256) and normalization.
-   * Geometric transformations (random rotations, flips, cropping, perspective warps) for viewpoint robustness.
-   * Photometric augmentations (random brightness, contrast, hue, and Gaussian noise) to simulate diverse lighting and weather conditions.
-   * MixUp and CutMix strategies to improve generalization and reduce label noise.
+The notebooks remain the source of the original experiments and training runs. The new campus_locator package extracts reusable validation, metric and ensemble utilities so they can be tested independently of Kaggle or a GPU notebook.
 
-2. **Self-Supervised Feature Extraction with DINOv2**:
+## Repository structure
 
-   * Leverage Facebook Research’s DINOv2 (self-distillation with no labels) to extract rich, context-aware embeddings.
-   * Freeze or fine-tune DINOv2 backbone for downstream tasks, reducing the need for large labeled datasets.
+~~~text
+.
+├── campus_locator/
+│   ├── data.py             # Annotation schema and image validation
+│   ├── ensemble.py         # Weighted and circular ensembling
+│   └── metrics.py          # Coordinate, region and circular-angle metrics
+├── direction/
+│   ├── angle1.ipynb
+│   ├── angle2.ipynb
+│   └── solution.csv
+├── latlong/
+│   ├── latlong1.ipynb
+│   ├── latlong2.ipynb
+│   ├── latlong3.ipynb
+│   ├── test-15-models.ipynb
+│   └── solution.csv
+├── regionID/
+│   ├── region1.ipynb
+│   └── solution.csv
+├── scripts/
+│   └── validate_annotations.py
+├── tests/
+├── requirements.txt
+├── requirements-dev.txt
+└── README.md
+~~~
 
-3. **Latitude & Longitude Regression**:
+## Data setup
 
-   * Attach MLP heads on top of DINOv2 embeddings and EfficientNet backbones for coordinate regression.
-   * Use Mean Squared Error (MSE) loss optimized with AdamW and cosine annealing learning rate schedules.
-   * Ensemble multiple regressor heads (e.g., XGBoost on frozen embeddings + neural MLP) to reduce variance.
+The original notebooks use the Kaggle dataset mounted at:
 
-4. **Angle Estimation**:
+~~~text
+/kaggle/input/smainewdataset/Phase_2_data/
+├── labels_train.csv
+├── labels_val.csv
+├── images_train/images_train/
+└── images_val/images_val/
+~~~
 
-   * Predict camera orientation angle using specialized regression heads on DINOv2 features.
-   * Angular loss combining MSE with a circular distance metric to handle wrap-around (0°–360°).
-   * Ensemble predictions from CNN-based and transformer-based regressors to smooth out outliers.
+Each annotation CSV is expected to contain:
 
-5. **Region Classification**:
+| Column | Meaning |
+|---|---|
+| filename | Image filename |
+| timestamp | Capture timestamp |
+| latitude | Annotated latitude |
+| longitude | Annotated longitude |
+| angle | Camera orientation |
+| Region_ID | Region label from 1 to 15 |
 
-   * Fine-tune DINOv2 with a classification head for 15-way region ID prediction.
-   * Cross-entropy loss with label smoothing, augmented with focal loss to address challenging overlap regions.
-   * Ensemble classifiers (e.g., SGD-trained ResNet, DenseNet, and DINOv2-based head) via weighted majority voting.
+Download or mount the dataset through the authorized Kaggle dataset workflow. Do not commit raw image collections, private model checkpoints, or credentials to this repository.
 
-6. **Multi-task Learning & Joint Optimization**:
+## Environment
 
-   * Unified architecture sharing DINOv2 encoder and separate heads for coordinates, angle, and region.
-   * Weighted multi-task loss balancing regression and classification objectives, tuned via hyperparameter search.
+Python 3.10+ is recommended. Create an isolated environment:
 
-7. **Validation & Evaluation**:
+~~~bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-dev.txt
+~~~
 
-   * Local cross-validation with stratified splits to ensure spatial diversity.
-   * Early stopping and model checkpointing based on combined validation score.
-   * Final model ensemble selection guided by performance on the Kaggle leaderboard.
+For GPU training, install the PyTorch and torchvision builds that match the CUDA version on the machine. Kaggle notebooks generally provide a preconfigured GPU environment; use the official PyTorch installation selector when setting up a local workstation.
 
----
+## Validate annotations
 
-## Results & Evaluation
+Validate the CSV schema and labels:
 
-* **Latitude & Longitude MSE:** 13500 (Scaled values of Latitude and Longitude in range of 100000)
-* **Angle Mean Angular Error:** 17.5 degrees
-* **Region ID Accuracy:** *97.56%*
+~~~bash
+python scripts/validate_annotations.py /path/to/labels_train.csv
+~~~
 
-Note: A Bonus of 20%(of Project weightage) was awarded for getting the best 20 results in all three tasks, on the Kaggle leaderboard. Also I was the person getting the overall score combining all three tasks in a class of 130.
+Check that every annotation has a corresponding image:
 
+~~~bash
+python scripts/validate_annotations.py /path/to/labels_train.csv \
+  --image-dir /path/to/images_train --check-images
+~~~
 
-> **Note:** Got a total of 11.91/20 in the project
+## Reusable utilities
 
----
+Circular angle error correctly handles wraparound: the difference between 359° and 1° is 2°, not 358°.
 
-### Qualitative Analysis
-The Campus was divided into 15 distinct regions, each with unique visual characteristics. The model successfully learned to differentiate these regions based on color, architecture, and landmarks. It achieved high accuracy in region classification, with some misclassifications occurring at region boundaries where visual features overlap.
+~~~python
+from campus_locator.metrics import circular_mae, mean_squared_error, region_accuracy
+from campus_locator.ensemble import circular_ensemble_angles, average_predictions, majority_vote
 
-The Laitude and Longitude regression models demonstrated reasonable accuracy, with some outliers in areas with similar visual features. The angle regression model showed good performance, but occasional mispredictions were noted in images with complex orientations.
+angle_error = circular_mae([359, 1], [1, 359])
+coordinate_mse = mean_squared_error([1.0, 2.0], [1.5, 2.5])
+region_score = region_accuracy([1, 2, 3], [1, 4, 3])
 
+ensemble_angle = circular_ensemble_angles([[359], [1]])
+ensemble_coordinates = average_predictions([[1.0, 2.0], [1.2, 2.2]])
+ensemble_regions = majority_vote([[1, 2], [1, 3], [2, 2]])
+~~~
 
----
+## Tests
 
-## Project Roadmap
+The reusable utilities have a lightweight CPU test suite:
 
-* [x] Data collection & annotation pipeline
-* [x] Improve coordinate regression through advanced augmentation
-* [x] Experiment with multi-task learning model combining all outputs
-* [ ] Deploy best model on a simple web interface
-* [ ] Publish final write-up and open-source dataset split scripts
+~~~bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+~~~
 
----
+GitHub Actions runs the unit tests and validates that every notebook is valid JSON. Full model training and GPU evaluation are intentionally not part of CI.
 
-## Contributing
+## Results and reproducibility
 
-We welcome contributions! Please follow these steps:
+The committed solution CSVs are retained as experiment artifacts. They should not be treated as independently reproducible benchmark results without the corresponding dataset version, model checkpoints, preprocessing configuration, and validation split.
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to your branch
-5. Open a pull request
----
+For a reproducible experiment, record:
 
-## Acknowledgments
+- dataset/version and train/validation split,
+- backbone and pretrained checkpoint,
+- image transforms and augmentation policy,
+- random seed and library versions,
+- optimizer, learning-rate schedule and training epochs,
+- checkpoint hash and evaluation metrics.
 
-* IIIT Hyderabad for dataset framework
-* Kaggle for hosting the challenge and leaderboard. 
-* OpenCV and PyTorch communities for tooling and support
+## Roadmap
 
----
+- [ ] Consolidate notebook training code into importable train/evaluate modules.
+- [ ] Add config files for each experiment and model backbone.
+- [ ] Add deterministic train/validation split manifests and seed control.
+- [ ] Add model-checkpoint metadata and reproducible inference scripts.
+- [ ] Add geographic distance metrics alongside coordinate MSE.
+- [ ] Add end-to-end inference tests using a tiny synthetic image fixture.
+- [ ] Publish selected model cards with validation results and known failure cases.
+
+## Research and acknowledgements
+
+The project was developed around a manually annotated IIIT Hyderabad campus image dataset and explored CNN/transformer transfer learning, augmentation, region-conditioned regression, and model ensembling.
